@@ -61,6 +61,7 @@
 
 | 日期 | 決策 |
 |---|---|
+| [2026-11-27](2026-11-27-admin-site-device-authorization.md) | **M5 正式管理後台與裝置授權**。P1 分離 admin 部署，擴充 DB 並補會員建立日期。P2 交付帳號登入、OAuth Device Flow、5 分鐘雙維度授權、Homebrew 發佈的 Rust CLI 體驗版與 Azure 上線。ACA 沿用現有 replica 儲存設計。 |
 | [2026-10-21](2026-10-21-oauth-login-standalone-html-ui.md) | **OAuth 登入頁保留獨立 HTML**。維持 API 回傳簡單 HTML 的方式，沿用 storefront 的 GOV.UK 類型風格，補齊無障礙表單與窄螢幕呈現，不引入 Razor／SPA 或 storefront 資源依賴。 |
 | [2026-10-19](2026-10-19-tip-storage-transaction-ownership.md) | **TiP storage transaction 擁有者**。使用者授權執行 Phase 3，並建議外層啟動、內層檢驗；採 Core 同步原子操作統一管理，避免 LiteDB Shared mode 重入 BeginTrans。 |
 | [2026-10-19](2026-10-19-tip-phase3-spec-and-refactor-plan.md) | **TiP Phase 3 規格修訂與重構計畫**。使用者要求同步需求並追加新階段；六個交易 collections、受控路由／唯一 ID、改價拒絕、查詢與離線遷移，已確認並授權提交文件；Abstract 與 code 未改。 |

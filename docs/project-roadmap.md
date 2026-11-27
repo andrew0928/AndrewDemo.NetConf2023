@@ -878,6 +878,26 @@ API spec draft：
 - `spec/testcases/petshop-reservation-purchase-threshold-discount.md` 已固定 testcase。
 - extension tests 已覆蓋無預約、單筆預約、多筆預約、門檻邊界、只有預約與過期預約。
 
+## Milestone 5 - 正式管理後台與裝置授權
+
+已排入，待規格確認。最後記錄為 2026-11-27。
+
+延伸既有 TiP 管理查核，讓管理員可在 `https://shop.chicken-house.net/admin/` 登入並核准或拒絕 CLI 的授權請求。後台與 CLI 透過同一套唯讀 Admin API 查核商店資料。教學參與者可用 Homebrew 安裝 Rust 版 `shop-admin`，體驗從裝置授權到查詢的完整流程，也展示以 coding agent 開發另一種語言客戶端的成果。各階段先確認公開合約、資料異動與測試案例，再進入實作。[M5 決策](decisions/2026-11-27-admin-site-device-authorization.md)
+
+### M5-P1 分離 admin 部署與擴充 DB
+
+- 從標準商店 API 分出可獨立部署的 admin host，接手現有三種管理查詢。沿用既有 CLI 與靜態 token 驗證搬移結果，維持會員與管理身分隔離。
+- 擴充 DB，保存管理帳號、帳號綁定的裝置資訊與公鑰、admin access token 紀錄。同時在商店會員首次建立時寫入 UTC 建立時間 `Member.CreatedAt`，供 P2 的 `members` range 授權使用。
+- 確認獨立 admin host 讀取同一店舖的業務資料。Azure 沿用現有 `EmptyDir` 與 seed，更換 replica 時允許重建示範資料。
+- **完成基準**為 Compose 可單獨重建 admin host，三種既有查詢與 TiP 統計結果一致。驗證新會員在首次建立時寫入日期，再次登入保留原值，並用缺日期的舊 DB 核對首次與重複升級的結果。
+
+### M5-P2 OAuth、Rust CLI 體驗版與 Azure 上線
+
+- 建立正式管理後台的帳號登入及 OAuth 授權頁。直接以 Rust 開發可不相容改版的 CLI，使用 OAuth Device Authorization Grant，私鑰由 Mac Secure Enclave 產生並執行簽章。
+- 透過 Homebrew 提供預編譯的 macOS 體驗版。在已裝好 Homebrew 的受支援 Mac 上，參與者能直接安裝 `shop-admin`，無須取得原始碼或自行編譯。
+- Admin API access token 效期 **5 分鐘**。授權同時限制 **domain**（`members`、`orders`、`checkouts`）與 **range**（一般 7 天、elevated 3 個月）；CLI 申請 elevated 須通過 Touch ID。API 對明細、統計及後續分頁都執行相同限制。
+- **完成基準**為 Azure Container Apps 有承接流量的 admin revision。從 Homebrew 新安裝的 CLI 發起 Device Flow，經 `https://shop.chicken-house.net/admin/` 登入與授權後，完成一般查詢及 Touch ID 升權查詢。驗收也涵蓋未授權 domain、超出 range、Touch ID 取消或不可用與 token 到期的拒絕結果。
+
 ## TiP Phase 1.2 Admin CLI（2026-10-18）
 
 使用者追加 .NET query-only CLI 作為最後查核入口：統計／明細、環境變數與預設 working directory `.env`、人用 --help、agent --skill 情境指引、TXT／CSV／JSON，以及 member／checkout／order 與 all／normal／test 篩選。會員不接受日期經使用者確認；訂單／結帳沿用既有起訖時間語意。這是 TiP 驗證主線的工具補齊，不改動 .Core、Abstract 或既有 API 契約。
